@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YükCep - Lojistik Pazaryeri</title>
+
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Harita için Leaflet -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet/dist/leaflet.css"
+  />
+</head>
+
+<body>
+
+<header class="navbar">
+  <div class="logo">YükCep</div>
+
+  <nav>
+    <a href="#ilanlar">İlanlar</a>
+    <a href="#harita">Harita</a>
+    <a href="#ilan-ver">İlan Ver</a>
+    <a href="#sohbet">Sohbet</a>
+  </nav>
+
+  <div class="auth-buttons">
+    <button onclick="openAuth('login')" class="login-btn">Giriş Yap</button>
+    <button onclick="openAuth('register')" class="register-btn">Kayıt Ol</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <span class="badge">Dijital Lojistik Pazaryeri</span>
+    <h1>Tır sahipleri, şoförler ve yük veren firmalar tek platformda.</h1>
+    <p>
+      Güzergâh, tonaj, araç tipi, fiyat ve konuma göre en uygun yük veya tır ilanını bul.
+    </p>
+
+    <div class="hero-actions">
+      <button onclick="scrollToSection('ilanlar')">İlanları Gör</button>
+      <button onclick="scrollToSection('ilan-ver')" class="outline-btn">İlan Oluştur</button>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div>
+    <h3>1.250+</h3>
+    <p>Aktif İlan</p>
+  </div>
+  <div>
+    <h3>800+</h3>
+    <p>Kayıtlı Tır</p>
+  </div>
+  <div>
+    <h3>320+</h3>
+    <p>Firma</p>
+  </div>
+  <div>
+    <h3>7/24</h3>
+    <p>Teklif & Sohbet</p>
+  </div>
+</section>
+
+<section class="search-panel">
+  <h2>Gelişmiş İlan Arama</h2>
+
+  <div class="search-grid">
+    <select id="fromCountry">
+      <option value="">Yüklenecek Ülke</option>
+    </select>
+
+    <select id="fromCity">
+      <option value="">Önce ülke seç</option>
+    </select>
+
+    <select id="toCountry">
+      <option value="">Gidilecek Ülke</option>
+    </select>
+
+    <select id="toCity">
+      <option value="">Önce ülke seç</option>
+    </select>
+
+    <select id="vehicleType">
+      <option value="">Araç Tipi</option>
+      <option>Tenteli Tır</option>
+      <option>Frigorifik Tır</option>
+      <option>Açık Kasa</option>
+      <option>Konteyner</option>
+      <option>Lowbed</option>
+    </select>
+
+    <input id="maxPrice" type="number" placeholder="Maksimum Fiyat" />
+
+    <button onclick="filterListings()">Filtrele</button>
+    <button onclick="resetFilters()" class="clear-btn">Temizle</button>
+  </div>
+</section>
+
+<section id="ilanlar" class="main-layout">
+  <div class="left-content">
+    <div class="section-title">
+      <h2>Aktif İlanlar</h2>
+      <p>Sahibinden tarzı yük, tır ve firma ilanları</p>
+    </div>
+
+    <div id="listings" class="listings"></div>
+  </div>
+
+  <aside class="right-panel">
+    <h3>Teklif Paneli</h3>
+    <p>İlanlara teklif ver, firma veya şoförle sohbet başlat.</p>
+
+    <div class="offer-card">
+      <strong>Son Teklif</strong>
+      <span id="lastOffer">Henüz teklif yok</span>
+    </div>
+
+    <div class="offer-card">
+      <strong>Favoriler</strong>
+      <span id="favCount">0 ilan</span>
+    </div>
+  </aside>
+</section>
+
+<section id="harita" class="map-section">
+  <div class="section-title">
+    <h2>Güzergâh Haritası</h2>
+    <p>
+      Haritada önce yükün alınacağı noktayı, sonra teslim edileceği noktayı seç.
+      Kendi konumunu da işaretleyebilirsin.
+    </p>
+  </div>
+
+  <div class="map-tools">
+    <button onclick="setMapMode('pickup')">Yükleme Noktası Seç</button>
+    <button onclick="setMapMode('delivery')">Teslim Noktası Seç</button>
+    <button onclick="markMyLocation()">Kendi Konumumu İşaretle</button>
+    <button onclick="clearMap()" class="clear-btn">Haritayı Temizle</button>
+  </div>
+
+  <div id="map"></div>
+
+  <div class="route-info">
+    <div>
+      <strong>Yükleme Noktası:</strong>
+      <span id="pickupText">Seçilmedi</span>
+    </div>
+    <div>
+      <strong>Teslim Noktası:</strong>
+      <span id="deliveryText">Seçilmedi</span>
+    </div>
+  </div>
+</section>
+
+<section id="ilan-ver" class="create-section">
+  <div class="section-title">
+    <h2>Yeni İlan Oluştur</h2>
+    <p>Yük veren firma veya tır sahibi olarak ilan yayınla.</p>
+  </div>
+
+  <form class="create-form">
+    <select>
+      <option>İlan Türü Seç</option>
+      <option>Yük İlanı</option>
+      <option>Tır İlanı</option>
+      <option>Şirket İlanı</option>
+    </select>
+
+    <select>
+      <option>Araç Tipi Seç</option>
+      <option>Tenteli Tır</option>
+      <option>Frigorifik Tır</option>
+      <option>Açık Kasa</option>
+      <option>Konteyner</option>
+      <option>Lowbed</option>
+    </select>
+
+    <input type="text" placeholder="Yükleme Şehri" />
+    <input type="text" placeholder="Teslim Şehri" />
+    <input type="text" placeholder="Yük / Araç Açıklaması" />
+    <input type="number" placeholder="Tonaj" />
+    <input type="number" placeholder="Fiyat" />
+    <input type="date" />
+
+    <textarea placeholder="Ek açıklama, yük bilgisi, ödeme şartı, teslim süresi..."></textarea>
+
+    <button type="button">İlanı Yayınla</button>
+  </form>
+</section>
+
+<section id="sohbet" class="chat-section">
+  <div class="section-title">
+    <h2>Sohbet</h2>
+    <p>Teklif sonrası firma ve şoför arasında görüşme alanı.</p>
+  </div>
+
+  <div class="chat-box">
+    <div class="message other">Merhaba, yük hâlâ müsait mi?</div>
+    <div class="message me">Evet, bugün çıkış yapılabilir.</div>
+    <div class="message other">34.000 TL teklif verebilirim.</div>
+  </div>
+
+  <div class="chat-input">
+    <input type="text" placeholder="Mesaj yaz..." />
+    <button>Gönder</button>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 YükCep | Tır, yük ve firma eşleştirme platformu</p>
+</footer>
+
+<!-- Giriş / Kayıt Modal -->
+<div id="authModal" class="modal">
+  <div class="modal-content">
+    <span onclick="closeAuth()" class="close">&times;</span>
+
+    <div class="auth-tabs">
+      <button id="loginTab" onclick="switchAuth('login')">Giriş Yap</button>
+      <button id="registerTab" onclick="switchAuth('register')">Kayıt Ol</button>
+    </div>
+
+    <form id="loginForm" class="auth-form">
+      <h2>Giriş Yap</h2>
+      <input type="email" placeholder="E-posta" />
+      <input type="password" placeholder="Şifre" />
+      <button type="button">Giriş Yap</button>
+    </form>
+
+    <form id="registerForm" class="auth-form hidden">
+      <h2>Kayıt Ol</h2>
+
+      <select>
+        <option>Kullanıcı Türü Seç</option>
+        <option>Şoför / Tır Sahibi</option>
+        <option>Firma / Yük Veren</option>
+        <option>Lojistik Şirketi</option>
+      </select>
+
+      <input type="text" placeholder="Ad Soyad / Firma Adı" />
+      <input type="email" placeholder="E-posta" />
+      <input type="tel" placeholder="Telefon" />
+      <input type="password" placeholder="Şifre" />
+
+      <button type="button">Kayıt Ol</button>
+    </form>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
